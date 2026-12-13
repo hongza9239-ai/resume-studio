@@ -1,0 +1,57 @@
+name: Build APK
+
+# ทำงานเมื่อ:
+#   1) push เข้า main  -> build APK เก็บไว้ที่หน้า Actions (ไว้ทดสอบ)
+#   2) push tag เช่น v1.0.3 (สร้าง Release ใหม่บนเว็บ) -> build แล้วแนบ ResumeStudio.apk เข้า Release ให้เอง
+#   3) ปุ่ม Run workflow
+# เลขเวอร์ชันในแอปมาจากชื่อ tag (v1.0.3 -> 1.0.3)
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ['*.zip']
+    tags: ['v*', 'V*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then VN="${GITHUB_REF_NAME#[vV]}"
+          else TAG=$(git describe --tags --abbrev=0 2>/dev/null || true); VN="${TAG#[vV]}"; fi
+          echo "VERSION_NAME=${VN:-1.0.0}" >> "$GITHUB_ENV"
+      - run: npm install
+      - run: npx cap add android
+      - name: Icon, version, permissions and signing key
+        run: bash scripts/prepare-android.sh
+      - name: Build
+        run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+      - run: cp android/app/build/outputs/apk/release/app-release.apk ResumeStudio.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ResumeStudio-apk
+          path: ResumeStudio.apk
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" ResumeStudio.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" ResumeStudio.apk --generate-notes --title "Resume Studio $GITHUB_REF_NAME"
+          fi

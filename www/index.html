@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Resume Studio</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* phone: one screen + bottom tabs; wide: navy sidebar | content | preview */
+:root{--bg:#f4f7fe;--card:#fff;--ink:#14214a;--mut:#69749a;--line:#e1e7f5;--ac:#2563eb;--soft:#e8efff;--navy:#17285a;--bad:#c0392b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:0}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600;border:1.5px solid var(--ac)}
+.btn.line{background:var(--card);color:var(--ac)}
+.btn.soft{background:var(--soft);border-color:var(--soft);color:var(--ac)}
+.link{color:var(--ac);font-weight:600}
+#app{display:flex;min-height:100vh}
+:root{--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+body{padding-top:var(--sat);padding-bottom:var(--sab)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:var(--bg);z-index:10}
+#side,#pane{display:none}
+#main{flex:1;min-width:0;padding:0 16px 92px}
+.col{max-width:620px;margin:auto}
+.top{display:flex;align-items:center;gap:10px;padding:14px 0}
+.top h1{font-size:18px;margin:0;flex:1;text-align:center}
+.pill{background:var(--ac);color:#fff;border-radius:10px;padding:6px 16px;font-weight:600}
+.hero{background:linear-gradient(160deg,#2f6df0,#2053cf);color:#fff;margin:0 -16px 16px;padding:22px 16px}
+.hero h1{margin:0;font-size:22px}.hero p{margin:2px 0 16px;opacity:.9}
+.hero .btn{background:#e8efff;border-color:#e8efff;color:var(--ac);max-width:620px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:center;margin:8px 0 10px}
+h2.t{font-size:16px;margin:0}
+.res{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.res .open{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-align:left}
+.res b{display:block;overflow-wrap:anywhere}.res small{color:var(--mut)}
+.more{padding:6px 10px;font-size:20px;line-height:1}
+.menu{position:absolute;right:10px;top:48px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #14214a26;padding:6px;min-width:170px}
+.menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:8px}.menu button:hover{background:var(--soft)}
+.menu .bad{color:var(--bad)}
+.thumb{display:block;width:48px;height:62px;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none;position:relative;pointer-events:none}
+.thumb>.paper{width:400px;transform-origin:0 0;transform:scale(var(--k,.12));position:absolute;left:0;top:0}
+.tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:8px 2px;color:var(--mut);border-bottom:2.5px solid transparent}
+.tabs .on{color:var(--ac);border-color:var(--ac);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.tile{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px;position:relative}
+.tile.on{border-color:var(--ac)}
+.tile .thumb{width:100%;height:auto;aspect-ratio:3/4;border:0}
+.tile span{font-size:13px}
+.tile.on::after{content:"✓";position:absolute;right:10px;bottom:34px;background:var(--ac);color:#fff;width:28px;height:28px;border-radius:50%;line-height:28px;text-align:center;font-weight:700}
+.avatar{display:grid;place-items:center;width:88px;height:88px;margin:4px auto 4px;border-radius:50%;background:var(--soft);color:var(--navy);overflow:hidden;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar svg{width:32px!important;height:32px!important}
+.center{text-align:center}
+.f{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:8px}
+.f:focus-within{border-color:var(--ac);box-shadow:0 0 0 2px var(--soft)}
+.f label{flex:1;min-width:0;font-size:12px;color:var(--mut)}
+.f input,.f textarea,.f select{display:block;width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:2px 0}
+.f textarea{min-height:72px;resize:vertical}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{display:flex;justify-content:space-between;gap:8px;padding:11px 0;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary em{font-style:normal;font-size:12px;color:var(--ac);white-space:nowrap}
+.hint{font-size:13px;color:var(--mut);margin:0 0 10px}
+.item{border-left:3px solid var(--soft);padding-left:10px;margin-bottom:12px}
+.del{color:var(--bad);font-size:13px;padding:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{background:var(--soft);color:var(--ac);border-radius:20px;padding:7px 14px;font-weight:600}
+.addbox{margin-bottom:12px}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--ac)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.welcome{text-align:center;padding:9vh 8px 24px;max-width:380px;margin:auto}
+.logo{width:76px;height:76px}
+.welcome h1{font-size:32px;line-height:1.15;margin:12px 0 4px}
+.done{width:96px;height:96px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;margin:8vh auto 16px;box-shadow:0 0 0 16px var(--soft)}
+.done svg{width:52px!important;height:52px!important;stroke-width:3}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab)}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;padding:8px 2px;color:var(--mut)}
+#nav .on{color:var(--ac);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:86px;z-index:9;background:var(--navy);color:#fff;border-radius:12px;padding:12px;text-align:center}
+/* resume paper */
+.paper{--c:#2563eb;background:#fff;color:#1b2038;font-size:12.5px;line-height:1.55;overflow-wrap:anywhere;text-align:left;min-height:520px}
+.paper h3{font-size:13px;color:var(--c);border-bottom:1.5px solid var(--line);margin:14px 0 6px;padding-bottom:3px}
+.paper h4{font-size:22px;margin:0;line-height:1.3}
+.paper p{margin:2px 0;white-space:pre-line}.paper ul{margin:2px 0 8px;padding-left:16px}
+.paper .when{color:#666f8f;font-size:11.5px}
+.paper img{width:86px;height:86px;border-radius:50%;object-fit:cover;flex:none}
+.paper .who{display:flex;gap:14px;align-items:center}
+.paper.modern,.paper.ats{padding:22px 20px}
+.paper.ats{--c:#111!important;color:#111}.paper.ats h3{border-color:#111}
+.paper.navy,.paper.sky{display:grid;grid-template-columns:34% 1fr}
+.paper aside{padding:18px 12px;min-width:0}.paper article{padding:18px 16px;min-width:0}
+.paper aside img{display:block;margin:0 auto 10px}
+.paper.navy aside{background:var(--navy);color:#fff}.paper.navy aside h3{color:#fff;border-color:#ffffff40}.paper.navy aside .when{color:#cfd8f5}
+.paper.sky aside{background:var(--soft)}.paper.sky aside h3{border-color:#c5d3f5}
+.sheet{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 20px #14214a14;margin-bottom:12px}
+.paper.custom{min-height:0;position:relative;overflow:hidden;font-size:11px}
+.paper.custom .page{position:absolute;left:0;top:0;width:595px;height:842px;transform-origin:0 0}
+.paper.custom .el{position:absolute;box-sizing:border-box;line-height:1.45}
+.paper.custom .in{width:100%;height:100%;overflow:hidden;padding:4px 6px}
+.paper.custom .rect .in,.paper.custom .circle .in,.paper.custom .line .in,.paper.custom .photo .in{padding:0}
+.paper.custom .photo .in{border-radius:inherit}
+.paper.custom h3{font-size:1.18em;margin:0 0 4px;border-color:currentColor}
+.paper.custom h4{font-size:1.9em;line-height:1.25}.paper.custom .when{color:inherit;opacity:.75;font-size:.92em}
+.paper.custom .photo img{width:100%;height:100%;border-radius:inherit}
+.paper.custom .nohead h3{display:none}
+.ph{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;font-size:10px;opacity:.6;border:1px dashed currentColor;border-radius:inherit}
+#stage{max-width:595px;margin:auto;box-shadow:0 6px 24px #14214a24}
+#stage .el{touch-action:none;cursor:move;user-select:none;-webkit-user-select:none}
+#stage .el.over{outline:1.5px dashed #e0483b}
+#stage .el.sel{outline:2px solid var(--ac)}
+#stage .handle{display:none;position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:var(--ac);border:3px solid #fff;cursor:nwse-resize;touch-action:none;z-index:5;transform:scale(calc(1 / var(--k,1)))}
+#stage .paper.custom{overflow:visible}
+#stage .page{overflow:visible}
+#stage .sel .handle{display:block}
+body.designing #main{padding-bottom:calc(250px + var(--sab))}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + var(--sab));max-height:45vh;overflow-y:auto}
+.strip{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:4px 0;white-space:nowrap}
+.strip button,.sw{background:var(--soft);color:var(--ink);border-radius:9px;padding:7px 11px;flex:none;font-size:13px}
+.strip b{flex:1}.strip .bad{color:var(--bad)}.strip span{font-size:13px;color:var(--mut)}
+.sw{display:flex;gap:6px;align-items:center}.sw input{width:24px;height:22px;border:0;padding:0;background:none}
+#panel textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:9px;padding:6px;min-height:54px}
+#panel .hint{margin:0 0 2px}
+.undo{font-size:22px;padding:0 8px}
+@page cv{size:A4;margin:0}
+@media(min-width:900px){
+ body.designing #panel{left:210px}
+ #nav{display:none}
+ #side{display:flex;flex-direction:column;gap:6px;width:210px;flex:none;background:var(--navy);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh}
+ #side .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;line-height:1.2;margin-bottom:18px}
+ #side .logo{width:40px;height:40px}
+ #side button{display:flex;gap:10px;padding:10px 12px;border-radius:10px;text-align:left}
+ #side button.on{background:var(--ac);font-weight:600}
+ #main{padding:0 24px 32px}
+ .hero{margin:20px auto 18px;max-width:620px;border-radius:18px;background:var(--soft);color:var(--ink)}
+ .hero .btn{background:var(--ac);border-color:var(--ac);color:#fff;width:auto;margin:0;padding:11px 20px}
+ #pane{display:block;width:38%;max-width:480px;flex:none;border-left:1px solid var(--line);background:var(--card);padding:14px;position:sticky;top:0;height:100vh;overflow:auto}
+ .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+ .cards .res{align-items:flex-end;margin:0}.cards .res .open{flex-direction:column;align-items:stretch}.cards .thumb{width:100%;height:auto;aspect-ratio:3/4}
+ .cards .menu{top:auto;bottom:48px}.cards .more{position:absolute;right:4px;bottom:14px}.cards b{padding-right:24px}
+ #toast{left:auto;bottom:20px;width:340px}
+}
+@media print{body{padding:0!important}body::before{display:none}#app{min-height:0!important;display:block}.paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}#stage{box-shadow:none}.col{max-width:none!important;margin:0!important}.sheet{margin:0!important;border:0!important;border-radius:0!important}.paper.custom{page:cv;width:210mm;height:297mm!important}.paper.custom .page{transform:scale(1.3345)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#side,#pane,#nav,#toast,.noprint{display:none!important}#main{padding:0}.sheet{border:0;box-shadow:none}body{background:#fff}.paper{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:8mm}}
+</style>
+</head>
+<body>
+<div id="app"><nav id="side"></nav><main id="main"></main><aside id="pane"></aside></div>
+<nav id="nav"></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+// [key, TH, EN, level, hint, fields, repeatable]
+const S=[
+['personal','ข้อมูลส่วนตัว','Contact','จำเป็น','',[['name','ชื่อ-นามสกุล','','user'],['job','ตำแหน่งที่สมัคร','','case'],['email','อีเมล','email','mail'],['phone','เบอร์โทรศัพท์','tel','phone'],['city','ที่อยู่','','pin']]],
+['summary','สรุปประวัติ / เป้าหมาย','Summary','จำเป็น','2–4 บรรทัด: เก่งอะไร มีประสบการณ์แค่ไหน อยากช่วยองค์กรเรื่องอะไร',[['text','ข้อความสรุป','area']]],
+['work','ประสบการณ์ทำงาน','Experience','จำเป็น','เรียงจากล่าสุดไปเก่าสุด ใส่ผลงานเป็นตัวเลข เช่น ลดเวลาทำงานลง 30%',[['role','ตำแหน่ง'],['org','บริษัท'],['from','เริ่ม'],['to','สิ้นสุด (หรือ ปัจจุบัน)'],['desc','หน้าที่และผลงาน (บรรทัดละ 1 ข้อ)','area']],1],
+['edu','การศึกษา','Education','จำเป็น','เรียงจากวุฒิสูงสุด',[['degree','วุฒิ / สาขา'],['school','สถาบัน'],['year','ปีที่จบ'],['gpa','GPA (ไม่บังคับ)']],1],
+['skills','ทักษะ','Skills','จำเป็น','เลือกให้ตรงกับประกาศงาน คั่นด้วยจุลภาค',[['hard','ทักษะเฉพาะทาง','area'],['soft','ทักษะการทำงานร่วมกับผู้อื่น'],['tools','โปรแกรม / เครื่องมือ']]],
+['lang','ภาษา','Languages','แนะนำ','ใส่ระดับหรือคะแนน เช่น TOEIC 750',[['name','ภาษา'],['level','ระดับ / คะแนน']],1],
+['cert','ใบรับรอง / การอบรม','Certifications','แนะนำ','',[['name','ชื่อใบรับรอง'],['by','ผู้ออก'],['year','ปี']],1],
+['proj','โปรเจกต์ / ผลงาน','Projects','แนะนำ','เหมาะมากสำหรับนักศึกษาจบใหม่และคนเปลี่ยนสายงาน',[['name','ชื่อโปรเจกต์'],['link','ลิงก์'],['desc','รายละเอียด','area']],1],
+['award','รางวัล / กิจกรรม / จิตอาสา','Awards & Activities','ไม่บังคับ','',[['name','ชื่อรางวัลหรือกิจกรรม'],['year','ปี'],['desc','รายละเอียด','area']],1],
+['extra','ข้อมูลเพิ่มเติม (แบบไทย)','Additional Information','ไม่บังคับ','ใส่เมื่อประกาศงานขอเท่านั้น',[['birth','วันเกิด','date'],['military','สถานะทางทหาร'],['salary','เงินเดือนที่คาดหวัง'],['start','วันที่เริ่มงานได้'],['license','ใบขับขี่ / ยานพาหนะ']]],
+['ref','บุคคลอ้างอิง','References','ไม่บังคับ','ขออนุญาตเจ้าตัวก่อน',[['name','ชื่อ'],['pos','ตำแหน่ง / บริษัท'],['contact','ช่องทางติดต่อ']],1]
+];
+const EN={hard:'Technical',soft:'Soft skills',tools:'Tools',birth:'Date of birth',military:'Military status',salary:'Expected salary',start:'Available from',license:'Driving licence'};
+// [id, name, categories]
+const T=[['modern','โมเดิร์น','pop'],['navy','แถบกรมท่า','pop pro'],['sky','แถบฟ้าอ่อน','pro'],['ats','มินิมอล (ATS)','min'],['custom','จัดหน้าเอง','']];
+const P={user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',case:'M4 8h16v12H4zM9 8V4h6v4',mail:'M3 6h18v12H3zM3 7l9 7 9-7',phone:'M6 3h4l2 5-3 2c1 3 3 5 6 6l2-3 4 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 3-2z',pin:'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',home:'M3 11l9-8 9 8v10h-6v-6H9v6H3z',file:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',grid:'M4 4h16v16H4zM4 9h16M10 9v11',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',back:'M15 5l-7 7 7 7',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',dl:'M12 4v11M7 11l5 5 5-5M5 20h14',share:'M7 12a2 2 0 1 0 0 .1M17 6a2 2 0 1 0 0 .1M17 18a2 2 0 1 0 0 .1M9 11l6-4M9 13l6 4',check:'M4 12l5 5L20 6'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const LOGO=`<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#2563eb"/><path d="M17 12h22l10 10v30H17z" fill="#fff"/><circle cx="27" cy="29" r="5" fill="#2563eb"/><path d="M20 43c0-10 14-10 14 0zM36 31h9M36 38h9" stroke="#2563eb" stroke-width="3" fill="#2563eb"/></svg>`;
+
+const KEY='resume-proto-v1';
+const uid=()=>Date.now();
+const blank=(n,prof)=>({title:n,lang:'th',color:'#2563eb',tpl:'modern',photo:'',updated:uid(),data:prof?{personal:structuredClone(prof)}:{}});
+let st={docs:[],cur:0,profile:{},seen:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.docs))st={...st,...s}}catch(e){}
+let view=st.seen?'home':'welcome',open={personal:true},menu=-1,cat='',pick='modern',toastT;
+const $=s=>document.querySelector(s),doc=()=>st.docs[st.cur];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast('บันทึกไม่สำเร็จ พื้นที่ในแอปอาจเต็ม')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+const has=r=>Object.values(r).some(v=>Array.isArray(v)?v.some(l=>String(l.url||'').trim()):String(v).trim());
+// links: one entry per name the user picks; older data had a single "link" text
+let adding=false;
+function fixLinks(o){if(!o)return;if(o.link){o.links=[...(o.links||[]),{label:'ลิงก์',url:o.link}]}delete o.link;if(o.links)o.links=[].concat(o.links).map(l=>({label:String(l?.label||'ลิงก์'),url:String(l?.url||'')}))}
+const migrate=()=>{st.docs.forEach(d=>{fixLinks(d.data.personal);fixCanvas(d.canvas)});fixLinks(st.profile)};
+const person=sc=>sc=='profile'?st.profile:rows(sec('personal'))[0];
+function linkBlock(o,sc){return (o.links||[]).map((l,i)=>`<div class="f">${ic('link')}<label>${esc(l.label)}<input type="url" inputmode="url" placeholder="วางลิงก์ที่นี่" data-link="${i}" data-sc="${sc}" value="${esc(l.url)}"></label><button class="del" data-a="unlink" data-sc="${sc}" data-i="${i}" aria-label="ลบ ${esc(l.label)}">✕</button></div>`).join('')+
+ (adding?`<div class="addbox"><p class="hint">เลือกชนิด หรือตั้งชื่อเอง</p><div class="chips">${['LinkedIn','Portfolio','GitHub'].map(n=>`<button data-a="addlink" data-sc="${sc}" data-v="${n}">+ ${n}</button>`).join('')}</div><div class="f"><label>ชื่ออื่น<input id="linkname" data-sc="${sc}" placeholder="เช่น Behance, Facebook"></label><button class="link" data-a="addlink" data-sc="${sc}">เพิ่ม</button></div><button class="del" data-a="linkbox">ยกเลิก</button></div>`
+ :`<button class="btn soft" data-a="linkbox">+ เพิ่มลิงก์</button><p></p>`)}
+function rows(s,d=doc()){const x=d.data[s[0]]||(d.data[s[0]]=s[6]?[{}]:{});return s[6]?x:[x]}
+const sec=k=>S.find(s=>s[0]==k);
+const NATIVE=!!window.Capacitor?.isNativePlatform?.(),PLUG=window.Capacitor?.Plugins||{};
+async function makePdf(){if(view!='view')go('view');
+ if(!NATIVE)return print();
+ try{await document.fonts.ready;fit();await PLUG.Printer.printWebView({name:doc().title||'Resume'})}catch(e){toast('เปิดหน้าบันทึก PDF ไม่ได้')}}
+async function backup(){const data=JSON.stringify(st),name='resume-backup.json';
+ if(!NATIVE){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));l.download=name;l.click();return}
+ try{const{uri}=await PLUG.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await PLUG.Share.share({title:'สำรองข้อมูล Resume Studio',files:[uri]})}catch(e){if(!/cancel/i.test(e?.message))toast('สำรองข้อมูลไม่สำเร็จ')}}
+const PARENT={edit:'home',view:'home',design:'view',done:'home',list:'home',profile:'home',settings:'home'};
+function back(){if(menu>=0){menu=-1;return render()}if(view=='design'&&sel){sel=null;return redraw()}
+ if(view=='home'||view=='welcome')return PLUG.App.exitApp();go(view=='tpl'?(doc()?'edit':'home'):PARENT[view]||'home')}
+if(NATIVE)PLUG.App?.addListener('backButton',back);
+
+const sample={lang:'th',color:'#2563eb',photo:'',data:{personal:{name:'ชื่อตัวอย่าง นามสกุล',job:'Product Manager',email:'name@example.com',phone:'08x-xxx-xxxx',city:'กรุงเทพฯ'},summary:{text:'ข้อความตัวอย่าง สรุปจุดแข็งและเป้าหมายในการทำงานของคุณ'},work:[{role:'Product Manager',org:'บริษัทตัวอย่าง',from:'2021',to:'ปัจจุบัน',desc:'ดูแลผลิตภัณฑ์หลัก\nทำงานร่วมกับทีมพัฒนา'}],edu:[{degree:'ปริญญาตรี',school:'มหาวิทยาลัยตัวอย่าง',year:'2019'}],skills:{hard:'วางแผน, วิเคราะห์ข้อมูล'},lang:[{name:'อังกฤษ',level:'ดี'}]}};
+
+function paper(d,tpl=d.tpl,editing=false){const en=d.lang=='en',p=d.data.personal||{},side=tpl=='navy'||tpl=='sky';
+ const join=(a,x=' · ')=>a.filter(Boolean).map(esc).join(x);
+ const bullets=t=>t?'<ul>'+String(t).split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+ const block=s=>{const k=s[0],list=rows(s,d).filter(has);if(!list.length)return '';let h=`<h3>${en?s[2]:s[1]}</h3>`;
+  for(const r of list){
+   if(k=='summary')h+=`<p>${esc(r.text)}</p>`;
+   else if(k=='work')h+=`<p><b>${join([r.role,r.org],' — ')}</b></p><p class="when">${join([r.from,r.to],' – ')}</p>${bullets(r.desc)}`;
+   else if(k=='edu')h+=`<p><b>${esc(r.degree)}</b></p><p>${join([r.school,r.year,r.gpa&&'GPA '+r.gpa])}</p>`;
+   else if(k=='skills'||k=='extra')h+=s[5].filter(f=>r[f[0]]).map(f=>`<p><b>${en?EN[f[0]]:f[1]}:</b> ${esc(r[f[0]])}</p>`).join('');
+   else if(k=='proj'||k=='award')h+=`<p><b>${esc(r.name)}</b> ${join([r.year,r.link])}</p>${bullets(r.desc)}`;
+   else h+=`<p>${join(s[5].map(f=>r[f[0]]))}</p>`}
+  return h};
+ const contact=[p.email,p.phone,p.city,...(p.links||[]).filter(l=>l.url.trim()).map(l=>l.label+': '+l.url)].filter(Boolean).map(v=>`<p>${esc(v)}</p>`).join('');
+ const name=`<h4>${esc(p.name||(en?'Your Name':'ชื่อ-นามสกุล'))}</h4><p style="color:var(--c);font-weight:600">${esc(p.job)}</p>`;
+ const img=d.photo&&tpl!='ats'?`<img src="${d.photo}" alt="รูปถ่าย">`:'';
+ const c=`style="--c:${d.color}"`;
+ if(tpl=='custom')return canvasHTML(d,editing,block,contact,`<div>${name}</div>`);
+ if(side){const left=['skills','lang'];
+  return `<div class="paper ${tpl}" ${c}><aside>${img}<h3>${en?'Contact':'ติดต่อ'}</h3>${contact}${left.map(k=>block(sec(k))).join('')}</aside><article>${name}${S.slice(1).filter(s=>!left.includes(s[0])).map(block).join('')}</article></div>`}
+ return `<div class="paper ${tpl}" ${c}><div class="who">${img}<div>${name}<div class="when">${contact}</div></div></div>${S.slice(1).map(block).join('')}</div>`}
+
+
+// ---------- free layout editor: boxes on an A4 page (595 x 842 units) ----------
+const PW=595,PH=842,FONTS=['Noto Sans Thai','Sarabun','Prompt','Kanit'];
+const BOX={name:'ชื่อและตำแหน่ง',photo:'รูปถ่าย',contact:'ข้อมูลติดต่อ',...Object.fromEntries(S.slice(1).map(s=>[s[0],s[1]])),text:'ข้อความอิสระ',rect:'สี่เหลี่ยม',circle:'วงกลม',line:'เส้นคั่น'};
+const SHAPE=['rect','circle','line'],NAVY='#17285a',SOFT='#e8efff';
+let sel=null,hist=[],lastKey='';
+const el=(type,x,y,w,h,more)=>({id:Math.random().toString(36).slice(2,9),type,x,y,w,h,size:11,font:0,color:'#1b2038',head:'#2563eb',bg:'',border:'',radius:0,align:'left',title:true,text:'ข้อความของคุณ',...more});
+function preset(k){const white={color:'#ffffff',head:'#ffffff'};
+ if(k=='side')return {bg:'#ffffff',els:[el('rect',0,0,200,842,{bg:NAVY}),el('photo',50,30,100,100,{radius:999}),el('contact',15,150,170,150,white),el('skills',15,310,170,160,white),el('lang',15,480,170,100,white),el('name',220,30,355,75,{size:13}),el('summary',220,115,355,90),el('work',220,215,355,270),el('edu',220,495,355,110),el('cert',220,615,355,100)]};
+ if(k=='top')return {bg:'#ffffff',els:[el('rect',0,0,595,145,{bg:SOFT}),el('photo',30,20,105,105,{radius:999}),el('name',150,35,240,80,{size:13}),el('contact',400,15,175,120,{size:10}),el('summary',25,155,545,75),el('work',25,240,350,360),el('proj',25,610,350,150),el('edu',390,240,180,150),el('skills',390,400,180,150),el('lang',390,560,180,100)]};
+ return {bg:'#ffffff',els:[]}}
+function fixCanvas(c){if(!c||!Array.isArray(c.els))return;const col=(v,f)=>/^#[0-9a-f]{6}$/i.test(v)?v:f;c.bg=col(c.bg,'#ffffff');
+ c.els=c.els.filter(e=>e&&BOX[e.type]).map(e=>({...el(e.type,+e.x||0,+e.y||0,+e.w||100,+e.h||50),size:+e.size||11,font:FONTS[e.font]?+e.font:0,color:col(e.color,'#1b2038'),head:col(e.head,'#2563eb'),bg:col(e.bg,''),border:col(e.border,''),radius:+e.radius||0,align:['left','center','right'].includes(e.align)?e.align:'left',title:e.title!==false,text:String(e.text??'')}))}
+const boxStyle=e=>`left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;font-size:${e.size}px;font-family:'${FONTS[e.font]}',sans-serif;color:${e.color};--c:${e.head};background:${e.type=='line'?e.head:e.bg||'transparent'};border:${e.border?'2px solid '+e.border:'0'};border-radius:${e.type=='circle'?'50%':e.radius+'px'};text-align:${e.align}`;
+function canvasHTML(d,editing,block,contact,name){const c=d.canvas||preset('side');
+ const inner=e=>{if(SHAPE.includes(e.type))return '';
+  if(e.type=='photo')return d.photo?`<img src="${d.photo}" alt="รูปถ่าย">`:editing?'<span class="ph">รูปถ่าย<br>(เพิ่มที่หน้ากรอกข้อมูล)</span>':'';
+  if(e.type=='text')return `<p>${esc(e.text)}</p>`;
+  const h=e.type=='name'?name:e.type=='contact'?(contact?`<h3>${d.lang=='en'?'Contact':'ติดต่อ'}</h3>${contact}`:''):block(sec(e.type));
+  return h||(editing?`<span class="ph">${BOX[e.type]}<br>(ยังไม่มีข้อมูล)</span>`:'')};
+ return `<div class="paper custom"><div class="page" style="background:${c.bg}">${c.els.map(e=>`<div class="el ${e.type} ${e.title?'':'nohead'} ${editing&&sel==e.id?'sel':''}" style="${boxStyle(e)}"${editing?` data-el="${e.id}" tabindex="0" aria-label="${BOX[e.type]}"`:''}><div class="in">${inner(e)}</div>${editing?'<i class="handle"></i>':''}</div>`).join('')}</div></div>`}
+function fit(){document.querySelectorAll('.paper.custom').forEach(p=>{const w=p.clientWidth||parseFloat(getComputedStyle(p).width)||PW,k=w/PW;p.firstChild.style.transform=`scale(${k})`;p.style.setProperty('--k',k);p.style.height=PH*k+'px'})}
+const curEl=()=>doc()?.canvas?.els.find(e=>e.id==sel);
+const snap=()=>{hist.push(JSON.stringify(doc().canvas));if(hist.length>40)hist.shift()};
+function commit(){doc().updated=uid();save()}
+function stage(){$('#stage').innerHTML=paper(doc(),'custom',true);fit();marks()}
+// red dashed outline = content is taller than its box
+function marks(){document.querySelectorAll('#stage .el').forEach(n=>n.classList.toggle('over',n.firstChild.scrollHeight>n.clientHeight+2))}
+const tb=(a,label,v='')=>`<button data-a="${a}" data-v="${v}">${label}</button>`;
+const sw=(prop,label,val)=>`<label class="sw">${label}<input type="color" data-st="${prop}" value="${val||'#ffffff'}"></label>`;
+function panel(){const e=curEl(),c=doc().canvas;
+ if(!e)return `<p class="hint">แตะกล่องเพื่อแต่ง ลากเพื่อย้าย ลากจุดมุมขวาล่างเพื่อย่อขยาย</p><div class="strip">${Object.entries(BOX).map(([k,v])=>tb('cvadd','+ '+v,k)).join('')}</div>
+  <div class="strip">${sw('pagebg','สีกระดาษ',c.bg)}<span>เริ่มจากแบบ:</span>${tb('cvpreset','แถบข้าง','side')}${tb('cvpreset','หัวบน','top')}${tb('cvpreset','หน้าว่าง','blank')}</div>`;
+ const text=!SHAPE.includes(e.type)&&e.type!='photo';
+ return `<div class="strip"><b>${BOX[e.type]}</b>${tb('cvoff','เสร็จ')}</div>
+  ${e.type=='text'?`<textarea data-st="text" aria-label="ข้อความ">${esc(e.text)}</textarea>`:''}
+  <div class="strip">${text?tb('cvsize','A−',-1)+tb('cvsize','A+',1)+tb('cvfont',FONTS[e.font])+tb('cvalign',{left:'ชิดซ้าย',center:'กึ่งกลาง',right:'ชิดขวา'}[e.align])+sw('color','ตัวอักษร',e.color)+sw('head','หัวข้อ',e.head)+tb('cvtitle',e.title?'ซ่อนหัวข้อ':'แสดงหัวข้อ'):''}
+  ${e.type=='line'?sw('head','สีเส้น',e.head):sw('bg','พื้นหลัง',e.bg)+tb('cvnobg','ไม่มีพื้น')+sw('border','ขอบ',e.border||'#2563eb')+tb('cvnoborder','ไม่มีขอบ')+(e.type=='circle'?'':tb('cvradius','มุมโค้ง'))}</div>
+  <div class="strip">${text?tb('cvfitbox','สูงพอดีเนื้อหา'):''}${tb('cvfront','ขึ้นหน้า')}${tb('cvback','ไปหลัง')}${tb('cvcopy','ทำสำเนา')}<button class="bad" data-a="cvdel">ลบกล่อง</button></div>`}
+const drawPanel=()=>{$('#panel').innerHTML=panel()};
+function redraw(){stage();drawPanel()}
+function cvAction(a,v){const c=doc().canvas,e=curEl();lastKey='';
+ if(a=='cvoff'){sel=null;return redraw()}
+ if(a=='cvundo'){if(!hist.length)return toast('ไม่มีขั้นตอนให้ย้อน');doc().canvas=JSON.parse(hist.pop());commit();return redraw()}
+ snap();
+ if(a=='cvpreset'){doc().canvas=preset(v);sel=null;toast('เปลี่ยนแบบแล้ว กด ↶ เพื่อย้อนกลับได้')}
+ else if(a=='cvadd'){const shape=SHAPE.includes(v),n=el(v,200,300,v=='photo'||v=='circle'?100:v=='line'?250:220,v=='photo'||v=='circle'?100:v=='line'?3:90,shape?{bg:v=='line'?'':SOFT}:v=='photo'?{radius:999}:{});c.els.push(n);sel=n.id}
+ else if(!e)return;
+ else if(a=='cvsize')e.size=Math.min(40,Math.max(7,e.size+ +v));
+ else if(a=='cvfont')e.font=(e.font+1)%FONTS.length;
+ else if(a=='cvalign')e.align={left:'center',center:'right',right:'left'}[e.align];
+ else if(a=='cvtitle')e.title=!e.title;
+ else if(a=='cvnobg')e.bg='';
+ else if(a=='cvnoborder')e.border='';
+ else if(a=='cvradius')e.radius=e.radius==0?10:e.radius<999?999:0;
+ else if(a=='cvfitbox'){const n=$(`[data-el="${e.id}"] .in`);e.h=Math.min(PH-e.y,Math.ceil(n.scrollHeight)+(e.border?4:0))}
+ else if(a=='cvfront'||a=='cvback'){c.els.splice(c.els.indexOf(e),1);a=='cvfront'?c.els.push(e):c.els.unshift(e)}
+ else if(a=='cvcopy'){const n={...e,id:el(e.type).id,x:Math.min(PW-e.w,e.x+15),y:Math.min(PH-e.h,e.y+15)};c.els.push(n);sel=n.id}
+ else if(a=='cvdel'){c.els.splice(c.els.indexOf(e),1);sel=null}
+ commit();redraw()}
+function place(e,n){e.x=Math.max(0,Math.min(PW-e.w,e.x));e.y=Math.max(0,Math.min(PH-e.h,e.y));Object.assign(n.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'})}
+let drag=null;
+document.addEventListener('pointerdown',ev=>{if(view!='design')return;const n=ev.target.closest('#stage .el');
+ if(!n){if(ev.target.closest('#stage')&&sel){sel=null;redraw()}return}
+ sel=n.dataset.el;lastKey='';const e=curEl();
+ document.querySelectorAll('#stage .el').forEach(x=>x.classList.toggle('sel',x==n));drawPanel();
+ drag={n,e,size:ev.target.classList.contains('handle'),sx:ev.clientX,sy:ev.clientY,o:{...e},k:$('#stage .paper').clientWidth/PW,moved:false}});
+document.addEventListener('pointermove',ev=>{if(!drag)return;const{n,e,o,k}=drag,dx=(ev.clientX-drag.sx)/k,dy=(ev.clientY-drag.sy)/k;
+ if(!drag.moved){if(Math.hypot(dx*k,dy*k)<4)return;snap();drag.moved=true}
+ const g=v=>Math.round(v/5)*5;
+ if(drag.size){e.w=Math.max(20,Math.min(PW-e.x,g(o.w+dx)));e.h=Math.max(e.type=='line'?2:20,Math.min(PH-e.y,e.type=='line'?Math.round(o.h+dy):g(o.h+dy)))}
+ else{e.x=g(o.x+dx);e.y=g(o.y+dy)}
+ place(e,n)});
+const drop=()=>{if(!drag)return;if(drag.moved){commit();marks()}drag=null};
+document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
+document.addEventListener('keydown',ev=>{if(view!='design'||!curEl()||ev.target.matches('input,textarea'))return;
+ const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];
+ if(m){ev.preventDefault();snap();const e=curEl();e.x+=m[0];e.y+=m[1];place(e,$(`[data-el="${sel}"]`));commit()}
+ if(ev.key=='Delete'||ev.key=='Backspace'){ev.preventDefault();cvAction('cvdel')}});
+document.addEventListener('input',ev=>{const p=ev.target.dataset.st;if(!p||view!='design')return;const e=curEl(),key=(e?e.id:'page')+p;
+ if(key!=lastKey){snap();lastKey=key}
+ if(p=='pagebg')doc().canvas.bg=ev.target.value;else if(e)e[p]=ev.target.value;else return;
+ commit();stage()});
+
+const thumb=(d,t)=>`<span class="thumb">${paper(d,t)}</span>`;
+function ago(t){const n=Math.floor((Date.now()-t)/864e5);return !t||n<1?'อัปเดตวันนี้':`อัปเดต ${n} วันที่แล้ว`}
+const card=i=>{const d=st.docs[i];return `<div class="res"><button class="open" data-a="edit" data-i="${i}">${thumb(d)}<span><b>${esc(d.title)}</b><small>${ago(d.updated)}</small></span></button>
+ <button class="more" data-a="menu" data-i="${i}" aria-label="ตัวเลือก">⋮</button>${menu==i?`<div class="menu"><button data-a="edit" data-i="${i}">แก้ไข</button><button data-a="view" data-i="${i}">ดูตัวอย่าง</button><button data-a="design" data-i="${i}">จัดหน้าเอง</button><button data-a="copy" data-i="${i}">ทำสำเนา</button><button class="bad" data-a="rm" data-i="${i}">ลบ</button></div>`:''}</div>`};
+const list=n=>st.docs.length?`<div class="cards">${st.docs.slice(0,n).map((d,i)=>card(i)).join('')}</div>`:'<p class="hint">ยังไม่มีเรซูเม่ กด "สร้างเรซูเม่ใหม่" เพื่อเริ่มกรอกข้อมูล</p>';
+const hdr=(t,back,right='<span style="width:34px"></span>')=>`<div class="top noprint"><button data-a="go" data-v="${back}" aria-label="ย้อนกลับ">${ic('back')}</button><h1>${t}</h1>${right}</div>`;
+function field(s,i,f,r){const v=esc(r[f[0]]),a=`data-s="${s[0]}" data-i="${i}" data-f="${f[0]}"`;
+ return `<div class="f">${f[3]?ic(f[3]):''}<label>${f[1]}${f[2]=='area'?`<textarea ${a}>${v}</textarea>`:`<input type="${f[2]||'text'}" value="${v}" ${a}>`}</label></div>`}
+function progress(){const q=S.filter(s=>s[3]=='จำเป็น'),n=q.filter(s=>rows(s).some(has)).length;return [n,q.length]}
+
+const V={
+welcome:()=>`<div class="welcome">${LOGO}<h1>Resume<br>Studio</h1><p>Create • Edit • Download</p><p class="hint">สร้างเรซูเม่มืออาชีพได้ง่ายๆ ทุกที่ ทุกเวลา</p><div style="transform:rotate(-4deg);width:190px;margin:28px auto 40px;text-align:left;pointer-events:none" class="sheet"><div style="zoom:.45">${paper(sample,'navy')}</div></div><button class="btn" data-a="start">เริ่มต้นใช้งาน</button></div>`,
+home:()=>`<div class="hero"><div class="col"><h1>สวัสดีครับ!</h1><p>สร้างเรซูเม่ของคุณได้เลย</p><button class="btn" data-a="new">+ สร้างเรซูเม่ใหม่</button></div></div><div class="col"><div class="head"><h2 class="t">เรซูเม่ของฉัน</h2><button class="link" data-a="go" data-v="list">ดูทั้งหมด ›</button></div>${list(3)}</div>`,
+list:()=>`<div class="col">${hdr('เรซูเม่ของฉัน','home')}${list()}<button class="btn" data-a="new">+ สร้างเรซูเม่ใหม่</button></div>`,
+edit:()=>{const d=doc(),[n,t]=progress();return `<div class="col">${hdr('แก้ไขข้อมูล','home','<button class="pill" data-a="done">บันทึก</button>')}
+ <p class="hint">หัวข้อจำเป็น <span id="count">${n}/${t}</span></p><div class="bar"><i id="fill" style="width:${n/t*100}%"></i></div>
+ <label class="avatar" aria-label="เพิ่มรูปถ่าย">${d.photo?`<img src="${d.photo}" alt="รูปถ่าย">`:ic('cam')}<input type="file" accept="image/*" id="photo" hidden></label>
+ <div class="center">${d.photo?'<button class="del" data-a="nophoto">ลบรูป</button>':'<small class="hint">รูปถ่าย (ไม่บังคับ)</small>'}</div>
+ <div class="f">${ic('file')}<label>ชื่อเอกสาร<input id="dtitle" value="${esc(d.title)}"></label></div>
+ ${S.map(s=>`<details data-k="${s[0]}" ${open[s[0]]?'open':''}><summary>${s[1]}<em>${s[6]?'＋ เพิ่ม':s[3]}</em></summary>${s[4]?`<p class="hint">${s[4]}</p>`:''}
+  ${rows(s).map((r,i)=>s[6]?`<div class="item">${s[5].map(f=>field(s,i,f,r)).join('')}<button class="del" data-a="del" data-s="${s[0]}" data-i="${i}">ลบรายการนี้</button></div>`:s[5].map(f=>field(s,i,f,r)).join('')).join('')}${s[0]=='personal'?linkBlock(person(),'doc'):''}
+  ${s[6]?`<button class="btn soft" data-a="add" data-s="${s[0]}">+ เพิ่มรายการ</button><p></p>`:''}</details>`).join('')}
+ <p></p><div class="stack"><button class="btn" data-a="go" data-v="tpl">เลือกเทมเพลต</button><button class="btn line" data-a="design">จัดหน้าเอง</button></div></div>`},
+tpl:()=>{const d=doc(),src=d&&S.filter(s=>s[3]=='จำเป็น'&&rows(s,d).some(has)).length>=3?d:sample;
+ return `<div class="col">${hdr('เลือกเทมเพลต',d?'edit':'home')}<div class="tabs">${[['','ทั้งหมด'],['pop','ยอดนิยม'],['pro','มืออาชีพ'],['min','มินิมอล']].map(c=>`<button class="${cat==c[0]?'on':''}" data-a="cat" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>
+ <div class="grid">${T.filter(t=>!cat||t[2].includes(cat)).map(t=>`<button class="tile ${pick==t[0]?'on':''}" data-a="pick" data-v="${t[0]}">${thumb(src,t[0])}<span>${t[1]}</span></button>`).join('')}</div>
+ <button class="btn" data-a="use">ใช้เทมเพลตนี้</button></div>`},
+done:()=>`<div class="col center"><div class="done">${ic('check')}</div><h2>สร้างเรซูเม่สำเร็จ!</h2><p class="hint">กดบันทึก PDF แล้วเลือกปลายทาง "บันทึกเป็น PDF" จากนั้นแชร์ไฟล์ได้จากแอปไฟล์</p><div class="stack"><button class="btn" data-a="pdf">${ic('dl')}บันทึก PDF</button><button class="btn soft" data-a="go" data-v="view">ดูตัวอย่าง</button><button class="link" data-a="go" data-v="home">กลับไปหน้าหลัก</button></div></div>`,
+view:()=>{const d=doc();return `<div class="col">${hdr('ตัวอย่าง','home','<button class="pill" data-a="go" data-v="edit">แก้ไข</button>')}
+ <div class="noprint" style="display:flex;gap:8px"><div class="f" style="flex:1"><label>ภาษาหัวข้อ<select id="lang"><option value="th">ไทย</option><option value="en" ${d.lang=='en'?'selected':''}>English</option></select></label></div>
+ <div class="f" style="flex:1"><label>สีหัวข้อ<select id="color">${[['#2563eb','น้ำเงิน'],['#0f766e','เขียว'],['#9d2449','แดงเข้ม'],['#222222','ดำ']].map(c=>`<option value="${c[0]}" ${d.color==c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label></div></div>
+ <div class="sheet">${paper(d)}</div><div class="stack noprint" style="margin-bottom:12px"><button class="btn line" data-a="design">จัดหน้าเอง</button></div><button class="btn noprint" data-a="pdf">${ic('dl')}บันทึก PDF</button></div>`},
+design:()=>`<div class="col">${hdr('จัดหน้าเอง','view','<button class="undo" data-a="cvundo" aria-label="ย้อนกลับหนึ่งขั้น">↶</button><button class="pill" data-a="cvdone">บันทึก</button>')}<div id="stage"></div></div><div id="panel" class="noprint"></div>`,
+profile:()=>`<div class="col">${hdr('โปรไฟล์','home')}<p class="hint">กรอกครั้งเดียว เรซูเม่ใหม่จะเติมข้อมูลนี้ให้อัตโนมัติ</p>${sec('personal')[5].map(f=>field(['profile'],0,f,st.profile)).join('')}${linkBlock(st.profile,'profile')}</div>`,
+settings:()=>`<div class="col">${hdr('ตั้งค่า','home')}<div class="stack"><p class="hint">ข้อมูลเก็บอยู่ในเครื่องของคุณ ควรสำรองไว้เป็นระยะ</p><button class="btn" data-a="export">สำรองข้อมูล</button><label class="btn line">กู้คืนจากไฟล์สำรอง<input type="file" accept=".json" id="import" hidden></label></div></div>`
+};
+const NAV=[['home','หน้าแรก','home','Dashboard'],['list','','file','เรซูเม่ของฉัน'],['tpl','เทมเพลต','grid','เทมเพลต'],['profile','โปรไฟล์','user','โปรไฟล์'],['settings','ตั้งค่า','gear','ตั้งค่า']];
+function pane(){const d=doc();$('#pane').innerHTML=`<div style="display:flex;gap:16px;margin-bottom:12px"><b style="flex:1">Preview</b>${d?'<button class="link" data-a="go" data-v="edit">แก้ไข</button><button class="link" data-a="pdf">PDF</button>':''}</div><div class="sheet">${paper(d||sample,d?d.tpl:'modern')}</div>${d?'':'<p class="hint">ตัวอย่างหน้าตา ยังไม่ใช่ข้อมูลของคุณ</p>'}`}
+function scale(){document.querySelectorAll('.thumb').forEach(t=>t.style.setProperty('--k',t.clientWidth/400))}
+function render(){
+ if(['edit','view','done','design'].includes(view)&&!doc())view='home';
+ $('#main').innerHTML=V[view]();
+ const w=view=='welcome';$('#nav').hidden=w||['edit','done','design'].includes(view);
+ $('#side').hidden=$('#pane').hidden=w;
+ const btn=(n,l)=>`<button class="${view==n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[2])}<span>${l}</span></button>`;
+ $('#nav').innerHTML=NAV.filter(n=>n[1]).map(n=>btn(n,n[1])).join('');
+ $('#side').innerHTML=`<div class="brand">${LOGO}<span>Resume<br>Studio</span></div>`+NAV.map(n=>btn(n,n[3])).join('');
+ $('#pane').hidden=w||view=='design';document.body.classList.toggle('designing',view=='design');
+ if(view=='design')redraw();if(!w)pane();scale();fit()}
+addEventListener('resize',()=>{scale();fit()});
+
+function go(v){view=v;menu=-1;adding=false;sel=null;hist=[];if(v=='tpl')pick=doc()?.tpl||pick;render();scrollTo(0,0)}
+function sure(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อลบ';return false}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(menu>=0){menu=-1;render()}return}
+ const{a,v,s}=b.dataset,i=+b.dataset.i;
+ if(a=='go')return go(v);
+ if(a=='design'){if(b.dataset.i!==undefined)st.cur=i;const d=doc();if(!d.canvas)d.canvas=preset('side');d.tpl='custom';d.updated=uid();save();return go('design')}
+ if(a=='cvdone'){commit();return go('done')}
+ if(a.startsWith('cv'))return cvAction(a,v);
+ if(a=='start'){st.seen=true;save();return go('home')}
+ if(a=='new'){st.docs.unshift(blank('เรซูเม่ '+(st.docs.length+1),st.profile));st.cur=0;open={personal:true};save();return go('edit')}
+ if(a=='edit'||a=='view'){st.cur=i;save();return go(a)}
+ if(a=='menu'){menu=menu==i?-1:i;return render()}
+ if(a=='copy'){const c=structuredClone(st.docs[i]);c.title+=' (สำเนา)';c.updated=uid();st.docs.splice(i+1,0,c);st.cur=i+1;menu=-1}
+ if(a=='rm'){if(!sure(b))return;st.docs.splice(i,1);st.cur=0;menu=-1}
+ if(a=='done'){doc().updated=uid();save();return go('tpl')}
+ if(a=='cat'){cat=v;return render()}
+ if(a=='pick'){pick=v;return render()}
+ if(a=='use'&&pick=='custom'){if(!doc()){st.docs.unshift(blank('เรซูเม่ 1',st.profile));st.cur=0}const d=doc();if(!d.canvas)d.canvas=preset('side');d.tpl='custom';save();return go('design')}
+ if(a=='use'){if(!doc()){st.docs.unshift(blank('เรซูเม่ 1',st.profile));st.cur=0;doc().tpl=pick;save();return go('edit')}doc().tpl=pick;doc().updated=uid();save();return go('done')}
+ if(a=='add'){e.preventDefault();rows(sec(s)).push({});open[s]=true}
+ if(a=='del'){if(!sure(b))return;const r=doc().data[s];r.splice(i,1);if(!r.length)r.push({})}
+ if(a=='nophoto')doc().photo='';
+ if(a=='linkbox'){adding=!adding;return render()}
+ if(a=='addlink')return addLink(b.dataset.sc,v);
+ if(a=='unlink'){const o=person(b.dataset.sc);if(o.links[i].url&&!sure(b))return;o.links.splice(i,1)}
+ if(a=='pdf')return makePdf();
+ if(a=='export')return backup();
+ save();render()});
+function addLink(sc,name){name=(name||$('#linkname').value).trim();if(!name)return toast('พิมพ์ชื่อลิงก์ก่อน');
+ const o=person(sc);(o.links||(o.links=[])).push({label:name,url:''});adding=false;save();render();$(`[data-link="${o.links.length-1}"]`).focus()}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='linkname')addLink(e.target.dataset.sc)});
+document.addEventListener('toggle',e=>{if(e.target.dataset.k)open[e.target.dataset.k]=e.target.open},true);
+document.addEventListener('input',e=>{const t=e.target,x=t.dataset;
+ if(x.link!==undefined){person(x.sc).links[x.link].url=t.value;if(x.sc=='doc'){doc().updated=uid();pane()}}
+ else if(x.s=='profile')st.profile[x.f]=t.value;
+ else if(x.f){rows(sec(x.s))[x.i][x.f]=t.value;doc().updated=uid();const[n,q]=progress();$('#count').textContent=n+'/'+q;$('#fill').style.width=n/q*100+'%';pane()}
+ else if(t.id=='dtitle')doc().title=t.value;else return;
+ save()});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='lang'||t.id=='color'){doc()[t.id]=t.value;save();render()}
+ if(t.id=='photo'&&t.files[0]){const img=new Image,u=URL.createObjectURL(t.files[0]),d=doc();
+  img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,500/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);d.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);save();render()};img.src=u}
+ if(t.id=='import'&&t.files[0])t.files[0].text().then(x=>{const s=JSON.parse(x);if(!Array.isArray(s.docs)||!s.docs.every(d=>d&&d.data))throw 0;
+  s.docs.forEach(d=>{if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.photo))d.photo='';if(!/^#[0-9a-f]{6}$/i.test(d.color))d.color='#2563eb';if(!T.some(q=>q[0]==d.tpl))d.tpl='modern';d.updated=+d.updated||uid()});
+  st={docs:s.docs,cur:0,profile:s.profile||{},seen:true};migrate();save();go('home')}).catch(()=>toast('ไฟล์สำรองไม่ถูกต้อง'))});
+// data saved by earlier versions has no template or date
+st.docs.forEach(d=>{d.tpl=d.tpl||'modern';d.updated=d.updated||uid()});
+migrate();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+name: Apply update zip
+
+# อัปโหลดไฟล์ .zip ของโปรเจกต์ไว้ที่หน้าแรกของ repo (Add file -> Upload files)
+# ระบบจะแตกไฟล์ทับโปรเจกต์ (ไฟล์ที่ไม่มีใน zip จะถูกลบ) ลบตัว zip แล้ว commit และสั่ง build ให้
+# หมายเหตุ: ไม่แตะโฟลเดอร์ .github
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['*.zip']
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unpack zip over the repo
+        run: |
+          set -euo pipefail
+          ZIP=$(ls -t ./*.zip | head -1)
+          NEW="$RUNNER_TEMP/new"
+          mkdir -p "$NEW"
+          unzip -q "$ZIP" -d "$NEW"
+          SRC="$NEW"
+          if [ ! -f "$SRC/package.json" ]; then
+            mapfile -d '' DIRS < <(find "$NEW" -mindepth 1 -maxdepth 1 -type d ! -name '__MACOSX' -print0)
+            if [ "${#DIRS[@]}" -eq 1 ]; then SRC="${DIRS[0]}"; fi
+          fi
+          if [ ! -f "$SRC/package.json" ] || [ ! -f "$SRC/www/index.html" ] || [ ! -f "$SRC/capacitor.config.json" ]; then
+            echo "::error::zip นี้ไม่ใช่โปรเจกต์ครบชุด (ไม่พบ package.json, www/index.html หรือ capacitor.config.json) ยังไม่มีอะไรถูกแก้"
+            exit 1
+          fi
+          rm -rf "$SRC/.github" "$SRC/.git"
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+          cp -a "$SRC"/. ./
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update project from uploaded zip"
+          git push
+      # push ของ workflow จะไม่ปลุก workflow อื่น จึงสั่ง build เอง
+      - name: Start Android build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run android.yml --ref "${{ github.ref_name }}"
