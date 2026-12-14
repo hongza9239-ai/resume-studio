@@ -341,7 +341,7 @@ function dutyView(){const have=new Set(dutyLines()),r=rows(sec('work'))[duty.row
  <button class="btn soft" data-a="dpick" data-v="">เลือกทั้งหมดในหมวดนี้ / ยกเลิก</button>
  ${Object.entries(dutyTopics(duty.cat)).map(([t,list])=>`<div class="head"><h2 class="t">${t}</h2><button class="link" data-a="dpick" data-v="${t}">ทั้งหัวข้อ</button></div>${list.map((x,n)=>`<div class="duty"><label><input type="checkbox" data-duty="${esc(x)}" ${have.has(x)?'checked disabled':duty.sel.has(x)?'checked':''}><span>${esc(x)}${have.has(x)?' <small>(มีแล้ว)</small>':''}</span></label>${t==DUTY_MINE?`<button class="del" data-a="ddel" data-i="${n}" aria-label="ลบ">✕</button>`:''}</div>`).join('')}`).join('')}
  <div class="f" style="margin-top:12px"><label>เพิ่มงานของคุณเองในหมวดนี้<input id="dnew" placeholder="พิมพ์แล้วกด เพิ่ม"></label><button class="link" data-a="dadd">เพิ่ม</button></div></div>
- <div class="dbar"><div class="col"><label class="tick"><input type="checkbox" id="dheads" ${duty.heads?'checked':''}> ใส่ชื่อหัวข้อคั่นในเรซูเม่ด้วย</label><button class="btn" data-a="dapply">ใส่ในประวัติงาน (<span id="dn">${duty.sel.size}</span>)</button></div></div>`}
+ <div class="dbar"><div class="col"><label class="tick"><input type="checkbox" id="dheads" ${duty.heads?'checked':''}> ใส่ชื่อหัวข้อคั่นในเรซูเม่ด้วย</label><button class="btn" data-a="dapply"><span>ใส่ในประวัติงาน (<span id="dn">${duty.sel.size}</span>)</span></button></div></div>`}
 function dutyToggle(t){const have=new Set(dutyLines()),all=dutyTopics(duty.cat),list=(t?all[t]:Object.values(all).flat()).filter(x=>!have.has(x)),off=list.every(x=>duty.sel.has(x));
  list.forEach(x=>off?duty.sel.delete(x):duty.sel.add(x))}
 // ticked lines go under their topic; an existing topic heading is reused
