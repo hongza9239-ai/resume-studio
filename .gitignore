@@ -1,3 +1,7 @@
 node_modules/
 android/
 *.apk
+signing/
+*.keystore
+*.jks
+key.properties
