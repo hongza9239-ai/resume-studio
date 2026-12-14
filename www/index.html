@@ -65,6 +65,8 @@ summary::-webkit-details-marker{display:none}
 summary em{font-style:normal;font-size:12px;color:var(--ac);white-space:nowrap}
 .hint{font-size:13px;color:var(--mut);margin:0 0 10px}
 .item{border-left:3px solid var(--soft);padding-left:10px;margin-bottom:12px}
+.tick{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}.tick input{width:18px;height:18px;accent-color:var(--ac)}
+.f small{display:block;color:var(--mut)}
 .del{color:var(--bad);font-size:13px;padding:2px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{background:var(--soft);color:var(--ac);border-radius:20px;padding:7px 14px;font-weight:600}
 .addbox{margin-bottom:12px}
@@ -153,7 +155,7 @@ body.designing #main{padding-bottom:calc(250px + var(--sab))}
 const S=[
 ['personal','ข้อมูลส่วนตัว','Contact','จำเป็น','',[['name','ชื่อ-นามสกุล','','user'],['job','ตำแหน่งที่สมัคร','','case'],['email','อีเมล','email','mail'],['phone','เบอร์โทรศัพท์','tel','phone'],['city','ที่อยู่','','pin']]],
 ['summary','สรุปประวัติ / เป้าหมาย','Summary','จำเป็น','2–4 บรรทัด: เก่งอะไร มีประสบการณ์แค่ไหน อยากช่วยองค์กรเรื่องอะไร',[['text','ข้อความสรุป','area']]],
-['work','ประสบการณ์ทำงาน','Experience','จำเป็น','เรียงจากล่าสุดไปเก่าสุด ใส่ผลงานเป็นตัวเลข เช่น ลดเวลาทำงานลง 30%',[['role','ตำแหน่ง'],['org','บริษัท'],['from','เริ่ม'],['to','สิ้นสุด (หรือ ปัจจุบัน)'],['desc','หน้าที่และผลงาน (บรรทัดละ 1 ข้อ)','area']],1],
+['work','ประสบการณ์ทำงาน','Experience','จำเป็น','เรียงจากล่าสุดไปเก่าสุด ใส่ผลงานเป็นตัวเลข เช่น ลดเวลาทำงานลง 30%',[['role','ตำแหน่ง'],['org','บริษัท'],['from','วันที่เริ่ม','date'],['to','วันที่สิ้นสุด','enddate'],['desc','หน้าที่และผลงาน (บรรทัดละ 1 ข้อ)','area']],1],
 ['edu','การศึกษา','Education','จำเป็น','เรียงจากวุฒิสูงสุด',[['degree','วุฒิ / สาขา'],['school','สถาบัน'],['year','ปีที่จบ'],['gpa','GPA (ไม่บังคับ)']],1],
 ['skills','ทักษะ','Skills','จำเป็น','เลือกให้ตรงกับประกาศงาน คั่นด้วยจุลภาค',[['hard','ทักษะเฉพาะทาง','area'],['soft','ทักษะการทำงานร่วมกับผู้อื่น'],['tools','โปรแกรม / เครื่องมือ']]],
 ['lang','ภาษา','Languages','แนะนำ','ใส่ระดับหรือคะแนน เช่น TOEIC 750',[['name','ภาษา'],['level','ระดับ / คะแนน']],1],
@@ -211,9 +213,9 @@ function paper(d,tpl=d.tpl,editing=false){const en=d.lang=='en',p=d.data.persona
  const block=s=>{const k=s[0],list=rows(s,d).filter(has);if(!list.length)return '';let h=`<h3>${en?s[2]:s[1]}</h3>`;
   for(const r of list){
    if(k=='summary')h+=`<p>${esc(r.text)}</p>`;
-   else if(k=='work')h+=`<p><b>${join([r.role,r.org],' — ')}</b></p><p class="when">${join([r.from,r.to],' – ')}</p>${bullets(r.desc)}`;
+   else if(k=='work')h+=`<p><b>${join([r.role,r.org],' — ')}</b></p><p class="when">${join([fmtDate(r.from,en),fmtDate(r.to,en)],' – ')}</p>${bullets(r.desc)}`;
    else if(k=='edu')h+=`<p><b>${esc(r.degree)}</b></p><p>${join([r.school,r.year,r.gpa&&'GPA '+r.gpa])}</p>`;
-   else if(k=='skills'||k=='extra')h+=s[5].filter(f=>r[f[0]]).map(f=>`<p><b>${en?EN[f[0]]:f[1]}:</b> ${esc(r[f[0]])}</p>`).join('');
+   else if(k=='skills'||k=='extra')h+=s[5].filter(f=>r[f[0]]).map(f=>`<p><b>${en?EN[f[0]]:f[1]}:</b> ${esc(f[2]=='date'?fmtDate(r[f[0]],en):r[f[0]])}</p>`).join('');
    else if(k=='proj'||k=='award')h+=`<p><b>${esc(r.name)}</b> ${join([r.year,r.link])}</p>${bullets(r.desc)}`;
    else h+=`<p>${join(s[5].map(f=>r[f[0]]))}</p>`}
   return h};
@@ -316,7 +318,12 @@ const card=i=>{const d=st.docs[i];return `<div class="res"><button class="open" 
  <button class="more" data-a="menu" data-i="${i}" aria-label="ตัวเลือก">⋮</button>${menu==i?`<div class="menu"><button data-a="edit" data-i="${i}">แก้ไข</button><button data-a="view" data-i="${i}">ดูตัวอย่าง</button><button data-a="design" data-i="${i}">จัดหน้าเอง</button><button data-a="copy" data-i="${i}">ทำสำเนา</button><button class="bad" data-a="rm" data-i="${i}">ลบ</button></div>`:''}</div>`};
 const list=n=>st.docs.length?`<div class="cards">${st.docs.slice(0,n).map((d,i)=>card(i)).join('')}</div>`:'<p class="hint">ยังไม่มีเรซูเม่ กด "สร้างเรซูเม่ใหม่" เพื่อเริ่มกรอกข้อมูล</p>';
 const hdr=(t,back,right='<span style="width:34px"></span>')=>`<div class="top noprint"><button data-a="go" data-v="${back}" aria-label="ย้อนกลับ">${ic('back')}</button><h1>${t}</h1>${right}</div>`;
+const NOW='ปัจจุบัน',ISO=/^(\d{4})-(\d\d)-(\d\d)$/;
+function fmtDate(v,en){if(v==NOW)return en?'Present':NOW;const m=ISO.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(en?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric'}):v||''}
+function dateField(f,r,a){const raw=r[f[0]]||'',end=f[2]=='enddate',now=end&&raw==NOW,old=raw&&!now&&!ISO.test(raw);
+ return `<div class="f"><label>${f[1]}<input type="date" value="${ISO.test(raw)?raw:''}" ${a} ${now?'disabled':''}>${old?`<small>ค่าเดิม: ${esc(raw)} (เลือกวันใหม่เพื่อแทนที่)</small>`:''}</label></div>${end?`<label class="tick"><input type="checkbox" data-now="${a.match(/data-i="(\d+)"/)[1]}" ${now?'checked':''}> ยังทำงานอยู่ที่นี่</label>`:''}`}
 function field(s,i,f,r){const v=esc(r[f[0]]),a=`data-s="${s[0]}" data-i="${i}" data-f="${f[0]}"`;
+ if(s[0]=='work'&&(f[2]=='date'||f[2]=='enddate'))return dateField(f,r,a);
  return `<div class="f">${f[3]?ic(f[3]):''}<label>${f[1]}${f[2]=='area'?`<textarea ${a}>${v}</textarea>`:`<input type="${f[2]||'text'}" value="${v}" ${a}>`}</label></div>`}
 function progress(){const q=S.filter(s=>s[3]=='จำเป็น'),n=q.filter(s=>rows(s).some(has)).length;return [n,q.length]}
 
@@ -400,6 +407,7 @@ document.addEventListener('input',e=>{const t=e.target,x=t.dataset;
  else if(t.id=='dtitle')doc().title=t.value;else return;
  save()});
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.now!==undefined){rows(sec('work'))[t.dataset.now].to=t.checked?NOW:'';doc().updated=uid();save();render()}
  if(t.id=='lang'||t.id=='color'){doc()[t.id]=t.value;save();render()}
  if(t.id=='photo'&&t.files[0]){const img=new Image,u=URL.createObjectURL(t.files[0]),d=doc();
   img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,500/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);d.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);save();render()};img.src=u}
