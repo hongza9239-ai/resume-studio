@@ -66,6 +66,12 @@ summary em{font-style:normal;font-size:12px;color:var(--ac);white-space:nowrap}
 .hint{font-size:13px;color:var(--mut);margin:0 0 10px}
 .item{border-left:3px solid var(--soft);padding-left:10px;margin-bottom:12px}
 .tick{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}.tick input{width:18px;height:18px;accent-color:var(--ac)}
+.pick{margin-bottom:8px;padding:10px}
+.chips button.on{background:var(--ac);color:#fff}
+.duty{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px;padding:0 10px}
+.duty label{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;padding:10px 0}.duty input{width:20px;height:20px;flex:none;accent-color:var(--ac)}.duty small{color:var(--mut)}
+.dbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);padding:8px 16px calc(8px + var(--sab))}
+body.picking #main{padding-bottom:calc(140px + var(--sab))}body.picking #toast{bottom:150px}
 .f small{display:block;color:var(--mut)}
 .del{color:var(--bad);font-size:13px;padding:2px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chips button{background:var(--soft);color:var(--ac);border-radius:20px;padding:7px 14px;font-weight:600}
@@ -128,6 +134,7 @@ body.designing #main{padding-bottom:calc(250px + var(--sab))}
 @page cv{size:A4;margin:0}
 @media(min-width:900px){
  body.designing #panel{left:210px}
+ .dbar{left:210px;right:38%}
  #nav{display:none}
  #side{display:flex;flex-direction:column;gap:6px;width:210px;flex:none;background:var(--navy);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh}
  #side .brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;line-height:1.2;margin-bottom:18px}
@@ -200,7 +207,7 @@ async function makePdf(){if(view!='view')go('view');
 async function backup(){const data=JSON.stringify(st),name='resume-backup.json';
  if(!NATIVE){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));l.download=name;l.click();return}
  try{const{uri}=await PLUG.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await PLUG.Share.share({title:'สำรองข้อมูล Resume Studio',files:[uri]})}catch(e){if(!/cancel/i.test(e?.message))toast('สำรองข้อมูลไม่สำเร็จ')}}
-const PARENT={edit:'home',view:'home',design:'view',done:'home',list:'home',profile:'home',settings:'home'};
+const PARENT={duty:'edit',edit:'home',view:'home',design:'view',done:'home',list:'home',profile:'home',settings:'home'};
 function back(){if(menu>=0){menu=-1;return render()}if(view=='design'&&sel){sel=null;return redraw()}
  if(view=='home'||view=='welcome')return PLUG.App.exitApp();go(view=='tpl'?(doc()?'edit':'home'):PARENT[view]||'home')}
 if(NATIVE)PLUG.App?.addListener('backButton',back);
@@ -209,7 +216,7 @@ const sample={lang:'th',color:'#2563eb',photo:'',data:{personal:{name:'ชื่
 
 function paper(d,tpl=d.tpl,editing=false){const en=d.lang=='en',p=d.data.personal||{},side=tpl=='navy'||tpl=='sky';
  const join=(a,x=' · ')=>a.filter(Boolean).map(esc).join(x);
- const bullets=t=>t?'<ul>'+String(t).split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+ const bullets=t=>{let h='',ul=false;for(const x of String(t||'').split('\n').map(x=>x.trim()).filter(Boolean)){const head=x.endsWith(':');if(head){h+=(ul?'</ul>':'')+`<p><b>${esc(x.slice(0,-1))}</b></p>`;ul=false}else{h+=(ul?'':'<ul>')+`<li>${esc(x)}</li>`;ul=true}}return h+(ul?'</ul>':'')};
  const block=s=>{const k=s[0],list=rows(s,d).filter(has);if(!list.length)return '';let h=`<h3>${en?s[2]:s[1]}</h3>`;
   for(const r of list){
    if(k=='summary')h+=`<p>${esc(r.text)}</p>`;
@@ -312,6 +319,42 @@ document.addEventListener('input',ev=>{const p=ev.target.dataset.st;if(!p||view!
  if(p=='pagebg')doc().canvas.bg=ev.target.value;else if(e)e[p]=ev.target.value;else return;
  commit();stage()});
 
+
+// ---------- duty library: category -> topic -> lines the user ticks ----------
+const DUTY={
+'ผู้จัดการ':{'การบริหารทีม':['มอบหมายงานและติดตามผลของทีม','สอนงานและพัฒนาศักยภาพพนักงาน','ประเมินผลการปฏิบัติงานของทีม','สัมภาษณ์และคัดเลือกพนักงานใหม่'],'การวางแผนและเป้าหมาย':['กำหนดเป้าหมายและแผนงานประจำปี','ติดตามตัวชี้วัด (KPI) และปรับแผน','จัดทำและควบคุมงบประมาณ','วิเคราะห์ความเสี่ยงและเตรียมแผนรองรับ'],'การประสานงานและรายงาน':['ประสานงานระหว่างแผนก','รายงานผลการดำเนินงานต่อผู้บริหาร','เจรจากับคู่ค้าและผู้ให้บริการ','ปรับปรุงขั้นตอนการทำงานให้มีประสิทธิภาพ']},
+'การตลาด':{'กลยุทธ์':['วางแผนการตลาดและแคมเปญ','วิเคราะห์ตลาด ลูกค้า และคู่แข่ง','กำหนดกลุ่มเป้าหมายและข้อความสื่อสาร','บริหารงบโฆษณา'],'ออนไลน์และคอนเทนต์':['ดูแลสื่อสังคมออนไลน์ของแบรนด์','ผลิตคอนเทนต์ ภาพ และวิดีโอ','ยิงโฆษณาออนไลน์และปรับผลลัพธ์','ปรับเว็บไซต์ให้ค้นหาเจอ (SEO)'],'กิจกรรมและผลลัพธ์':['จัดกิจกรรมและออกบูธ','ประสานงานกับเอเจนซีและอินฟลูเอนเซอร์','วัดผลแคมเปญและจัดทำรายงาน','สร้างรายชื่อผู้สนใจให้ทีมขาย']},
+'ฝ่ายขาย':{'การหาลูกค้า':['ค้นหาและติดต่อลูกค้าใหม่','นำเสนอสินค้าและบริการ','จัดทำใบเสนอราคา','ออกพบลูกค้า'],'การปิดการขาย':['เจรจาต่อรองและปิดการขาย','ทำยอดขายตามเป้าหมาย','ติดตามการชำระเงิน','ประสานงานการส่งมอบสินค้า'],'การดูแลลูกค้า':['ดูแลความสัมพันธ์กับลูกค้าเดิม','เสนอขายเพิ่มให้ลูกค้าปัจจุบัน','บันทึกข้อมูลลูกค้าในระบบ CRM','จัดทำรายงานยอดขาย']},
+'ไอที / โปรแกรมเมอร์':{'พัฒนาระบบ':['ออกแบบและพัฒนาเว็บหรือแอปพลิเคชัน','ออกแบบฐานข้อมูล','เชื่อมต่อระบบผ่าน API','ตรวจทานโค้ดร่วมกับทีม'],'ดูแลระบบ':['ติดตั้งและดูแลเซิร์ฟเวอร์','แก้ไขข้อผิดพลาดของระบบ','สำรองและกู้คืนข้อมูล','ดูแลความปลอดภัยของระบบ'],'สนับสนุนผู้ใช้':['ให้ความช่วยเหลือด้านคอมพิวเตอร์แก่พนักงาน','จัดทำคู่มือและอบรมการใช้งาน','ดูแลเครือข่ายและอุปกรณ์','เก็บความต้องการจากผู้ใช้งาน']},
+'บัญชี / การเงิน':{'งานบัญชี':['บันทึกบัญชีรายรับรายจ่าย','ปิดบัญชีประจำเดือน','จัดทำงบการเงิน','กระทบยอดบัญชีธนาคาร'],'ภาษีและเอกสาร':['จัดทำและยื่นภาษี','ออกใบกำกับภาษีและใบเสร็จ','ตรวจสอบเอกสารการเบิกจ่าย','ประสานงานกับผู้สอบบัญชี'],'การเงิน':['วางแผนกระแสเงินสด','จัดการลูกหนี้และเจ้าหนี้','จัดทำเงินเดือน','วิเคราะห์ต้นทุนและงบประมาณ']},
+'ทรัพยากรบุคคล':{'สรรหา':['ประกาศรับสมัครและคัดกรองใบสมัคร','นัดหมายและสัมภาษณ์ผู้สมัคร','จัดทำสัญญาจ้าง','ปฐมนิเทศพนักงานใหม่'],'สวัสดิการและค่าตอบแทน':['คำนวณเวลาทำงาน การลา และเงินเดือน','ดูแลประกันสังคมและสวัสดิการ','จัดเก็บแฟ้มประวัติพนักงาน','ดูแลกฎระเบียบตามกฎหมายแรงงาน'],'พัฒนาองค์กร':['วางแผนและจัดอบรม','จัดกิจกรรมสร้างความผูกพัน','ดูแลระบบประเมินผล','ให้คำปรึกษาและแก้ปัญหาพนักงาน']},
+'ธุรการ / ประสานงาน':{'เอกสาร':['จัดทำและจัดเก็บเอกสาร','คีย์ข้อมูลเข้าระบบ','ร่างจดหมายและบันทึกภายใน','จัดทำรายงานการประชุม'],'สำนักงาน':['จัดซื้ออุปกรณ์สำนักงาน','รับโทรศัพท์และต้อนรับผู้มาติดต่อ','ดูแลตารางนัดหมาย','ดูแลความเรียบร้อยของสำนักงาน'],'ประสานงาน':['ประสานงานกับหน่วยงานภายในและภายนอก','ติดตามความคืบหน้าของงาน','จัดเตรียมการประชุมและการเดินทาง','จัดทำใบสั่งซื้อและติดตามการส่งของ']},
+'บริการลูกค้า':{'ให้บริการ':['ตอบคำถามลูกค้าทางโทรศัพท์และแชท','ให้ข้อมูลสินค้าและบริการ','รับคำสั่งซื้อและการจอง','ต้อนรับและดูแลลูกค้าหน้าร้าน'],'แก้ปัญหา':['รับเรื่องร้องเรียนและแก้ปัญหา','ส่งต่อปัญหาให้หน่วยงานที่เกี่ยวข้อง','ติดตามผลจนลูกค้าพอใจ','ดำเนินการคืนหรือเปลี่ยนสินค้า'],'คุณภาพบริการ':['บันทึกประวัติการติดต่อ','รวบรวมความคิดเห็นลูกค้า','จัดทำคำตอบมาตรฐาน','สรุปรายงานการให้บริการ']}
+};
+const DUTY_MINE='ของฉัน';
+let duty={row:0,cat:'ผู้จัดการ',sel:new Set(),heads:true};
+const dutyLines=()=>String(rows(sec('work'))[duty.row].desc||'').split('\n').map(x=>x.trim());
+const dutyTopics=c=>({...DUTY[c],...(st.custom?.[c]?.length?{[DUTY_MINE]:st.custom[c]}:{})});
+function dutyView(){const have=new Set(dutyLines()),r=rows(sec('work'))[duty.row];
+ return `<div class="col">${hdr('เลือกงานจากหมวดหมู่','edit')}<p class="hint">ใส่ในงาน: <b>${esc(r.role||r.org||'รายการที่ '+(duty.row+1))}</b> · ติ๊กเฉพาะงานที่คุณทำจริง แล้วเติมตัวเลขผลงานได้ภายหลัง</p>
+ <div class="chips">${Object.keys(DUTY).map(c=>`<button class="${c==duty.cat?'on':''}" data-a="dcat" data-v="${c}">${c}</button>`).join('')}</div>
+ <button class="btn soft" data-a="dpick" data-v="">เลือกทั้งหมดในหมวดนี้ / ยกเลิก</button>
+ ${Object.entries(dutyTopics(duty.cat)).map(([t,list])=>`<div class="head"><h2 class="t">${t}</h2><button class="link" data-a="dpick" data-v="${t}">ทั้งหัวข้อ</button></div>${list.map((x,n)=>`<div class="duty"><label><input type="checkbox" data-duty="${esc(x)}" ${have.has(x)?'checked disabled':duty.sel.has(x)?'checked':''}><span>${esc(x)}${have.has(x)?' <small>(มีแล้ว)</small>':''}</span></label>${t==DUTY_MINE?`<button class="del" data-a="ddel" data-i="${n}" aria-label="ลบ">✕</button>`:''}</div>`).join('')}`).join('')}
+ <div class="f" style="margin-top:12px"><label>เพิ่มงานของคุณเองในหมวดนี้<input id="dnew" placeholder="พิมพ์แล้วกด เพิ่ม"></label><button class="link" data-a="dadd">เพิ่ม</button></div></div>
+ <div class="dbar"><div class="col"><label class="tick"><input type="checkbox" id="dheads" ${duty.heads?'checked':''}> ใส่ชื่อหัวข้อคั่นในเรซูเม่ด้วย</label><button class="btn" data-a="dapply">ใส่ในประวัติงาน (<span id="dn">${duty.sel.size}</span>)</button></div></div>`}
+function dutyToggle(t){const have=new Set(dutyLines()),all=dutyTopics(duty.cat),list=(t?all[t]:Object.values(all).flat()).filter(x=>!have.has(x)),off=list.every(x=>duty.sel.has(x));
+ list.forEach(x=>off?duty.sel.delete(x):duty.sel.add(x))}
+// ticked lines go under their topic; an existing topic heading is reused
+function dutyApply(){if(!duty.sel.size)return toast('ยังไม่ได้ติ๊กงาน');
+ const r=rows(sec('work'))[duty.row],lines=dutyLines().filter(Boolean),done=new Set(lines);
+ for(const c of Object.keys(DUTY))for(const[t,list]of Object.entries(dutyTopics(c))){const add=list.filter(x=>duty.sel.has(x)&&!done.has(x));if(!add.length)continue;add.forEach(x=>done.add(x));
+  if(!duty.heads){lines.push(...add);continue}
+  const at=lines.indexOf(t+':');if(at<0){lines.push(t+':',...add);continue}
+  let end=at+1;while(end<lines.length&&!lines[end].endsWith(':'))end++;lines.splice(end,0,...add)}
+ r.desc=lines.join('\n');doc().updated=uid();save();open.work=true;go('edit');$(`[data-s="work"][data-i="${duty.row}"][data-f="desc"]`).scrollIntoView({block:'center'});toast('ใส่ลงประวัติงานแล้ว')}
+function dutyAdd(){const v=$('#dnew').value.trim().replace(/:+$/,'');if(!v)return toast('พิมพ์งานก่อน');
+ const c=st.custom||(st.custom={}),list=c[duty.cat]||(c[duty.cat]=[]);if(!list.includes(v))list.push(v);duty.sel.add(v);save();render()}
+
 const thumb=(d,t)=>`<span class="thumb">${paper(d,t)}</span>`;
 function ago(t){const n=Math.floor((Date.now()-t)/864e5);return !t||n<1?'อัปเดตวันนี้':`อัปเดต ${n} วันที่แล้ว`}
 const card=i=>{const d=st.docs[i];return `<div class="res"><button class="open" data-a="edit" data-i="${i}">${thumb(d)}<span><b>${esc(d.title)}</b><small>${ago(d.updated)}</small></span></button>
@@ -337,7 +380,7 @@ edit:()=>{const d=doc(),[n,t]=progress();return `<div class="col">${hdr('แก�
  <div class="center">${d.photo?'<button class="del" data-a="nophoto">ลบรูป</button>':'<small class="hint">รูปถ่าย (ไม่บังคับ)</small>'}</div>
  <div class="f">${ic('file')}<label>ชื่อเอกสาร<input id="dtitle" value="${esc(d.title)}"></label></div>
  ${S.map(s=>`<details data-k="${s[0]}" ${open[s[0]]?'open':''}><summary>${s[1]}<em>${s[6]?'＋ เพิ่ม':s[3]}</em></summary>${s[4]?`<p class="hint">${s[4]}</p>`:''}
-  ${rows(s).map((r,i)=>s[6]?`<div class="item">${s[5].map(f=>field(s,i,f,r)).join('')}<button class="del" data-a="del" data-s="${s[0]}" data-i="${i}">ลบรายการนี้</button></div>`:s[5].map(f=>field(s,i,f,r)).join('')).join('')}${s[0]=='personal'?linkBlock(person(),'doc'):''}
+  ${rows(s).map((r,i)=>s[6]?`<div class="item">${s[5].map(f=>field(s,i,f,r)).join('')}${s[0]=='work'?`<button class="btn line pick" data-a="duty" data-i="${i}">เลือกงานจากหมวดหมู่</button>`:''}<button class="del" data-a="del" data-s="${s[0]}" data-i="${i}">ลบรายการนี้</button></div>`:s[5].map(f=>field(s,i,f,r)).join('')).join('')}${s[0]=='personal'?linkBlock(person(),'doc'):''}
   ${s[6]?`<button class="btn soft" data-a="add" data-s="${s[0]}">+ เพิ่มรายการ</button><p></p>`:''}</details>`).join('')}
  <p></p><div class="stack"><button class="btn" data-a="go" data-v="tpl">เลือกเทมเพลต</button><button class="btn line" data-a="design">จัดหน้าเอง</button></div></div>`},
 tpl:()=>{const d=doc(),src=d&&S.filter(s=>s[3]=='จำเป็น'&&rows(s,d).some(has)).length>=3?d:sample;
@@ -350,6 +393,7 @@ view:()=>{const d=doc();return `<div class="col">${hdr('ตัวอย่าง
  <div class="f" style="flex:1"><label>สีหัวข้อ<select id="color">${[['#2563eb','น้ำเงิน'],['#0f766e','เขียว'],['#9d2449','แดงเข้ม'],['#222222','ดำ']].map(c=>`<option value="${c[0]}" ${d.color==c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label></div></div>
  <div class="sheet">${paper(d)}</div><div class="stack noprint" style="margin-bottom:12px"><button class="btn line" data-a="design">จัดหน้าเอง</button></div><button class="btn noprint" data-a="pdf">${ic('dl')}บันทึก PDF</button></div>`},
 design:()=>`<div class="col">${hdr('จัดหน้าเอง','view','<button class="undo" data-a="cvundo" aria-label="ย้อนกลับหนึ่งขั้น">↶</button><button class="pill" data-a="cvdone">บันทึก</button>')}<div id="stage"></div></div><div id="panel" class="noprint"></div>`,
+duty:()=>dutyView(),
 profile:()=>`<div class="col">${hdr('โปรไฟล์','home')}<p class="hint">กรอกครั้งเดียว เรซูเม่ใหม่จะเติมข้อมูลนี้ให้อัตโนมัติ</p>${sec('personal')[5].map(f=>field(['profile'],0,f,st.profile)).join('')}${linkBlock(st.profile,'profile')}</div>`,
 settings:()=>`<div class="col">${hdr('ตั้งค่า','home')}<div class="stack"><p class="hint">ข้อมูลเก็บอยู่ในเครื่องของคุณ ควรสำรองไว้เป็นระยะ</p><button class="btn" data-a="export">สำรองข้อมูล</button><label class="btn line">กู้คืนจากไฟล์สำรอง<input type="file" accept=".json" id="import" hidden></label></div></div>`
 };
@@ -357,14 +401,14 @@ const NAV=[['home','หน้าแรก','home','Dashboard'],['list','','file'
 function pane(){const d=doc();$('#pane').innerHTML=`<div style="display:flex;gap:16px;margin-bottom:12px"><b style="flex:1">Preview</b>${d?'<button class="link" data-a="go" data-v="edit">แก้ไข</button><button class="link" data-a="pdf">PDF</button>':''}</div><div class="sheet">${paper(d||sample,d?d.tpl:'modern')}</div>${d?'':'<p class="hint">ตัวอย่างหน้าตา ยังไม่ใช่ข้อมูลของคุณ</p>'}`}
 function scale(){document.querySelectorAll('.thumb').forEach(t=>t.style.setProperty('--k',t.clientWidth/400))}
 function render(){
- if(['edit','view','done','design'].includes(view)&&!doc())view='home';
+ if(['edit','view','done','design','duty'].includes(view)&&!doc())view='home';
  $('#main').innerHTML=V[view]();
- const w=view=='welcome';$('#nav').hidden=w||['edit','done','design'].includes(view);
+ const w=view=='welcome';$('#nav').hidden=w||['edit','done','design','duty'].includes(view);
  $('#side').hidden=$('#pane').hidden=w;
  const btn=(n,l)=>`<button class="${view==n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[2])}<span>${l}</span></button>`;
  $('#nav').innerHTML=NAV.filter(n=>n[1]).map(n=>btn(n,n[1])).join('');
  $('#side').innerHTML=`<div class="brand">${LOGO}<span>Resume<br>Studio</span></div>`+NAV.map(n=>btn(n,n[3])).join('');
- $('#pane').hidden=w||view=='design';document.body.classList.toggle('designing',view=='design');
+ $('#pane').hidden=w||view=='design';document.body.classList.toggle('designing',view=='design');document.body.classList.toggle('picking',view=='duty');
  if(view=='design')redraw();if(!w)pane();scale();fit()}
 addEventListener('resize',()=>{scale();fit()});
 
@@ -389,6 +433,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a=='use'){if(!doc()){st.docs.unshift(blank('เรซูเม่ 1',st.profile));st.cur=0;doc().tpl=pick;save();return go('edit')}doc().tpl=pick;doc().updated=uid();save();return go('done')}
  if(a=='add'){e.preventDefault();rows(sec(s)).push({});open[s]=true}
  if(a=='del'){if(!sure(b))return;const r=doc().data[s];r.splice(i,1);if(!r.length)r.push({})}
+ if(a=='duty'){duty={row:i,cat:duty.cat,sel:new Set(),heads:duty.heads};return go('duty')}
+ if(a=='dcat'){duty.cat=v;return render()}
+ if(a=='dpick'){dutyToggle(v);return render()}
+ if(a=='dadd')return dutyAdd();
+ if(a=='ddel'){const x=st.custom[duty.cat].splice(i,1)[0];duty.sel.delete(x);save();return render()}
+ if(a=='dapply')return dutyApply();
  if(a=='nophoto')doc().photo='';
  if(a=='linkbox'){adding=!adding;return render()}
  if(a=='addlink')return addLink(b.dataset.sc,v);
@@ -408,12 +458,14 @@ document.addEventListener('input',e=>{const t=e.target,x=t.dataset;
  save()});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.now!==undefined){rows(sec('work'))[t.dataset.now].to=t.checked?NOW:'';doc().updated=uid();save();render()}
+ if(t.dataset.duty!==undefined){t.checked?duty.sel.add(t.dataset.duty):duty.sel.delete(t.dataset.duty);$('#dn').textContent=duty.sel.size}
+ if(t.id=='dheads')duty.heads=t.checked;
  if(t.id=='lang'||t.id=='color'){doc()[t.id]=t.value;save();render()}
  if(t.id=='photo'&&t.files[0]){const img=new Image,u=URL.createObjectURL(t.files[0]),d=doc();
   img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,500/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);d.photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(u);save();render()};img.src=u}
  if(t.id=='import'&&t.files[0])t.files[0].text().then(x=>{const s=JSON.parse(x);if(!Array.isArray(s.docs)||!s.docs.every(d=>d&&d.data))throw 0;
   s.docs.forEach(d=>{if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.photo))d.photo='';if(!/^#[0-9a-f]{6}$/i.test(d.color))d.color='#2563eb';if(!T.some(q=>q[0]==d.tpl))d.tpl='modern';d.updated=+d.updated||uid()});
-  st={docs:s.docs,cur:0,profile:s.profile||{},seen:true};migrate();save();go('home')}).catch(()=>toast('ไฟล์สำรองไม่ถูกต้อง'))});
+  st={docs:s.docs,cur:0,profile:s.profile||{},custom:Object.fromEntries(Object.keys(DUTY).map(k=>[k,[].concat(s.custom?.[k]||[]).map(String)])),seen:true};migrate();save();go('home')}).catch(()=>toast('ไฟล์สำรองไม่ถูกต้อง'))});
 // data saved by earlier versions has no template or date
 st.docs.forEach(d=>{d.tpl=d.tpl||'modern';d.updated=d.updated||uid()});
 migrate();
